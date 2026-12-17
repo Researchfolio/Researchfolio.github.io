@@ -187,7 +187,7 @@
             <!-- <img src="./static/images/pipeline.svg" width="100%">
            -->
           <p>
-          <p><strong>Stage 1 — Conditional BEV Memory Queue ($\Psi_{\mathcal{E}} \rightarrow \Psi_{\mathcal{M}}$)</strong></p>
+          <p><strong>Conditional BEV Memory Queue ($\Psi_{\mathcal{E}} \rightarrow \Psi_{\mathcal{M}}$)</strong></p>
           <ul>
             <li>
               <strong>Multi-View Geometric Lifting:</strong> The history encoder $\Psi_{\mathcal{E}}$ extracts multi-view spatial geometry from historical camera sequences and projects them into unified latent Bird's-Eye-View grids $\mathbf{B} \in \mathbb{R}^{H_b \times W_b \times C}$.
@@ -200,20 +200,22 @@
             </li>
           </ul>
 
-          <p><strong>Stage 2 — Action-Conditioned Autoregressive Decoder ($\Psi_{\mathcal{D}}$)</strong></p>
+          <p><strong>Action-Conditioned Autoregressive Decoder ($\Psi_{\mathcal{D}}$)</strong></p>
           <ul>
             <li>
-              <strong>Unified Fourier Action Encoding:</strong> Heterogeneous ego-control inputs—planar velocity $(v_x, v_y)$, geometric steering curvature, relative trajectory displacements $(\Delta x, \Delta y)$, and discrete navigation commands—are mapped through sinusoidal Fourier embeddings, concatenated, and projected into a unified conditioning token $\mathbf{e}_{\text{act}}$.
+              <strong>Unified Fourier Action Encoding:</strong> Heterogeneous ego-control inputs-planar velocity $(v_x, v_y)$, geometric steering curvature, relative trajectory displacements $(\Delta x, \Delta y)$, and discrete navigation commands, are mapped through sinusoidal Fourier embeddings, concatenated, and projected into a unified conditioning token $\mathbf{e}_{\text{act}}$.
             </li>
             <li>
               <strong>Ego-Aligned Spatiotemporal Attention:</strong> Learnable BEV queries execute deformable spatial self-attention, followed by ego-pose-aligned deformable temporal cross-attention over the historical memory bank in $\Psi_{\mathcal{M}}$ to prevent inter-frame spatial drift.
             </li>
             <li>
-              <strong>Controllable 3D Volumetric Lifting:</strong> Cross-attention between the temporally fused queries and $\mathbf{e}_{\text{act}}$ injects controllable ego dynamics before an FFN outputs $\mathbf{B}_{+t}$, which channel-to-height prediction heads lift along the vertical axis into forecasted 3D semantic occupancy $\mathbf{Y}_{+t}^{\text{sem}}$ and 3D backward centripetal flow $\mathbf{V}_{+t}$.
+              <strong>2D Multi-Scale Fusion & Channel-to-Height Lifting:</strong> After action-conditioned cross-attention and FFN projection yield $\mathbf{B}_{+t}$, a 2D BEV prediction head, implemented via either stacked 2D convolutions or a multi-scale feature fusion module, expands the global receptive field while sharpening fine-grained local geometry entirely within 2D BEV space, completely bypassing costly 3D convolutions. A deterministic channel-to-height reshape then unfolds the flattened channel axis ($C_{\text{head}} = C_{\text{cls}} \times D_b$) along the vertical dimension $D_b$ to produce 3D semantic occupancy logits $\mathbf{Y}_{+t}^{\text{sem}}$ alongside the 3D backward centripetal flow field $\mathbf{V}_{+t}$.
             </li>
           </ul>
+          
+          
 
-          <p><strong>Stage 3 — Closed-Loop Occupancy Planning &amp; Refinement ($\Omega_{\text{Plan}}$)</strong></p>
+          <!-- <p><strong>Stage 3 — Closed-Loop Occupancy Planning &amp; Refinement ($\Omega_{\text{Plan}}$)</strong></p>
           <ul>
             <li>
               <strong>Composite Volumetric Scoring:</strong> Command-guided candidate waypoints $\Xi_{+t}^*$ are evaluated via the occupancy cost functional $\mathcal{J}_{\text{occ}}$, which sums explicit agent-collision/proximity penalties, drivable-road boundary costs extracted from $\mathbf{Y}_{+t}^{\text{sem}}$, and a learned 2D dense cost map regressed from $\mathbf{B}_{+t}$.
@@ -225,7 +227,7 @@
               <strong>Autoregressive Rollout Feedback:</strong> During end-to-end planning, the selected trajectory is looped back directly as the active ego-action condition ($u_{t+1} \leftarrow \xi_{t+1}$) to condition $\Psi_{\mathcal{D}}$ for the next timestamp, enabling continuous, leakage-free 4D forecasting and planning.
             </li>
           </ul>
-          </p>
+          </p> -->
           
         </div>
       </div>
